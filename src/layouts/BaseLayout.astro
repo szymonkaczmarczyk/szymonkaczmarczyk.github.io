@@ -5,6 +5,7 @@ import '../styles/base.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { siteCopy } from '../data/strona';
+import { serializeSchema, siteSchema, type SchemaNode } from '../data/daneStrukturalne';
 import { localeMeta, locales, sectionIds, type Locale, type LocalizedPath } from '../data/jezyki';
 
 type Props = {
@@ -15,9 +16,10 @@ type Props = {
   ogImage?: string;
   indexable?: boolean;
   preloadSerif?: boolean;
+  schema?: SchemaNode[];
 };
 
-const { locale, alternates, title = siteCopy[locale].meta.title, description = siteCopy[locale].meta.description, ogImage = '/og.jpg', indexable = true, preloadSerif = false } = Astro.props;
+const { locale, alternates, title = siteCopy[locale].meta.title, description = siteCopy[locale].meta.description, ogImage = '/og.jpg', indexable = true, preloadSerif = false, schema = [] } = Astro.props;
 const copy = siteCopy[locale];
 const ids = sectionIds[locale];
 const alternateLinks = indexable && alternates ? locales.map((alternateLocale) => ({ hreflang: localeMeta[alternateLocale].htmlLang, href: new URL(alternates[alternateLocale], Astro.site) })) : [];
@@ -25,6 +27,7 @@ const defaultAlternate = indexable && alternates ? new URL(alternates.pl, Astro.
 const otherOgLocales = locales.filter((candidate) => candidate !== locale).map((candidate) => localeMeta[candidate].ogLocale);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL(ogImage, Astro.site);
+const structuredData = serializeSchema([...siteSchema(locale), ...schema]);
 ---
 
 <!doctype html>
@@ -56,6 +59,7 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    {indexable && <script type="application/ld+json" is:inline set:html={structuredData} />}
   </head>
   <body>
     <div class="safe-top" aria-hidden="true"></div>

@@ -222,7 +222,14 @@ main {
   line-height: 1;
 }
 
+.button .button__arrow:not(.button__arrow--external) {
+  padding: calc(var(--arrow-nudge) / 2) calc(var(--arrow-nudge) / 2) 0 0;
+  font-size: var(--text-arrow);
+  font-weight: 600;
+}
+
 .button .button__arrow--external {
+  padding: calc(var(--arrow-nudge) / 2) var(--arrow-nudge) 0 0;
   --arrow-exit: var(--pill-icon) calc(var(--pill-icon) * -1);
   --arrow-enter: calc(var(--pill-icon) * -1) var(--pill-icon);
 }
@@ -258,6 +265,7 @@ main {
 }
 
 .button__arrow {
+  font-family: var(--font-symbol);
   transition: transform var(--duration-short) var(--ease-calm);
 }
 
@@ -509,21 +517,25 @@ main {
 
 @keyframes frame-grow {
   from {
-    transform: translateY(var(--space-3)) scale(0.88);
+    transform: scale(0.88);
+    transform-origin: 50% 0;
   }
 
   to {
     transform: none;
+    transform-origin: 50% 0;
   }
 }
 
 @keyframes frame-shrink {
   from {
     transform: none;
+    transform-origin: 50% 100%;
   }
 
   to {
     transform: scale(0.94);
+    transform-origin: 50% 100%;
   }
 }
 

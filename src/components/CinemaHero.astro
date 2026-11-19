@@ -1,0 +1,268 @@
+---
+import ProjectVideo from './ProjectVideo.astro';
+import { owner, siteCopy } from '../data/strona';
+import { chapterProjects, homeAnchorFor, localizeProject } from '../data/projekty';
+import { sectionIds, type Locale } from '../data/jezyki';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+const copy = siteCopy[locale];
+const ids = sectionIds[locale];
+const chapterLinks = chapterProjects.map((project) => ({
+  name: localizeProject(project, locale).name,
+  href: `#${homeAnchorFor(project.slug, locale)}`,
+}));
+---
+
+<section class="hero" aria-label={owner.name}>
+  <div class="hero__frame">
+    <ProjectVideo slug="klif" label={copy.hero.videoLabel} class="hero__video" priority />
+    <div class="hero__grain grain" aria-hidden="true"></div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+
+    <nav class="hero__tab" aria-label={copy.work.chaptersNavigation}>
+      <ul class="hero__tab-list">
+        {
+          chapterLinks.map((link) => (
+            <li>
+              <a class="hero__tab-link" href={link.href}>{link.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hero__content">
+      <a class="button button--paper hero__action" href={`#${ids.contact}`}>
+        {copy.hero.actionLabel}
+        <span class="button__arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    height: calc(100svh - var(--header-height));
+    min-height: 520px;
+    padding: 0 var(--space-2) var(--space-2);
+    view-timeline: --hero block;
+  }
+
+  .hero__frame {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-hero);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    transform-origin: 50% 0;
+    animation: hero-frame-open var(--duration-long) var(--ease-calm) both;
+  }
+
+  .hero__frame :global(.hero__video) {
+    position: absolute;
+    inset: 0;
+    animation: hero-video-focus var(--duration-hero-video) var(--ease-expo) both;
+  }
+
+  .hero__grain,
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero__grain {
+    mix-blend-mode: overlay;
+  }
+
+  .hero__scrim {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-ink) 30%, transparent),
+      transparent 40%,
+      color-mix(in srgb, var(--color-ink) 80%, transparent)
+    );
+  }
+
+  .hero__tab {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    translate: -50% 0;
+    padding-inline: var(--space-2);
+    border-end-start-radius: var(--radius-tab);
+    border-end-end-radius: var(--radius-tab);
+    background: var(--color-ink);
+    animation: hero-tab-drop var(--duration-medium) var(--ease-calm) var(--delay-hero-tab) both;
+  }
+
+  .hero__tab-list {
+    display: flex;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .hero__tab-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-size: var(--text-tab);
+    text-decoration: none;
+    color: color-mix(in srgb, var(--color-paper) 80%, transparent);
+    transition: color var(--duration-short) var(--ease-calm);
+  }
+
+  .hero__tab-link:hover {
+    color: var(--color-paper);
+  }
+
+  .hero__content {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-start;
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  .hero__action {
+    animation: hero-rise var(--duration-hero) var(--ease-expo) var(--delay-hero-action) both;
+  }
+
+  @media (max-width: 767px) {
+    .hero__action {
+      --pill-icon: var(--pill-icon-small);
+      gap: var(--space-1);
+      min-height: var(--touch-target);
+      padding: var(--space-half) var(--space-half) var(--space-half) var(--space-2);
+      font-size: var(--text-small);
+    }
+  }
+
+  @keyframes hero-frame-open {
+    from {
+      clip-path: inset(6% 4% round var(--space-3));
+    }
+
+    to {
+      clip-path: inset(0 round var(--radius-hero));
+    }
+  }
+
+  @keyframes hero-video-focus {
+    from {
+      filter: blur(12px);
+      transform: scale(1.12);
+    }
+  }
+
+  @keyframes hero-tab-drop {
+    from {
+      translate: -50% -100%;
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-3));
+    }
+  }
+
+  @keyframes hero-frame-leave {
+    to {
+      transform: scale(0.92);
+    }
+  }
+
+  @keyframes hero-video-drift {
+    to {
+      transform: translateY(12%) scale(1.08);
+    }
+  }
+
+  @keyframes hero-content-leave {
+    to {
+      opacity: 0;
+      transform: translateY(calc(var(--space-8) * -1));
+    }
+  }
+
+  @keyframes hero-tab-lift {
+    to {
+      translate: -50% -100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .hero__frame {
+        animation-name: hero-frame-open, hero-frame-leave;
+        animation-duration: var(--duration-long), auto;
+        animation-timing-function: var(--ease-calm), linear;
+        animation-fill-mode: both, forwards;
+        animation-timeline: auto, --hero;
+        animation-range: normal, exit 0% exit 100%;
+      }
+
+      .hero__frame :global(.hero__video) {
+        animation-name: hero-video-focus, hero-video-drift;
+        animation-duration: var(--duration-hero-video), auto;
+        animation-timing-function: var(--ease-expo), linear;
+        animation-fill-mode: both, forwards;
+        animation-timeline: auto, --hero;
+        animation-range: normal, exit 0% exit 100%;
+      }
+
+      .hero__content {
+        animation-name: hero-content-leave;
+        animation-timing-function: linear;
+        animation-fill-mode: forwards;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 60%;
+      }
+
+      .hero__tab {
+        animation-name: hero-tab-drop, hero-tab-lift;
+        animation-duration: var(--duration-medium), auto;
+        animation-timing-function: var(--ease-calm), linear;
+        animation-delay: var(--delay-hero-tab), 0s;
+        animation-fill-mode: both, forwards;
+        animation-timeline: auto, --hero;
+        animation-range: normal, exit 0% exit 30%;
+      }
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding: 0 var(--space-3) var(--space-3);
+    }
+
+    .hero__tab {
+      padding-inline: var(--space-4);
+    }
+
+    .hero__tab-list {
+      gap: var(--space-6);
+    }
+
+    .hero__content {
+      padding: 0 var(--space-5) var(--space-5);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero__content {
+      justify-content: flex-end;
+    }
+  }
+</style>

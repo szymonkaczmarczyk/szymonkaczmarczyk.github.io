@@ -11,6 +11,7 @@ export type Project = {
   name: string;
   stack: string[];
   url?: string;
+  repo?: string;
   text: Record<Locale, ProjectText>;
 };
 
@@ -26,6 +27,7 @@ export const projects: Project[] = [
     slug: 'enklawa',
     name: 'Enklawa Villas',
     stack: ['Astro', 'GSAP', 'Lenis'],
+    repo: 'https://github.com/szymonkaczmarczyk/enklawa-villas',
     text: {
       pl: {
         kind: 'strona agencji nieruchomości premium',
@@ -43,6 +45,7 @@ export const projects: Project[] = [
     slug: 'projekt-195',
     name: 'Projekt 195',
     stack: ['Astro', 'WebGL', 'GSAP'],
+    repo: 'https://github.com/szymonkaczmarczyk/projekt-195-travel-blog',
     text: {
       pl: {
         kind: 'blog podróżniczy',
@@ -113,6 +116,7 @@ export const projects: Project[] = [
     slug: 'kilwater',
     name: 'Kilwater',
     stack: ['Astro', 'GSAP', 'zod'],
+    repo: 'https://github.com/szymonkaczmarczyk/kilwater',
     text: {
       pl: {
         kind: 'landing czarteru jachtów',
@@ -130,6 +134,7 @@ export const projects: Project[] = [
     slug: 'ceralab',
     name: 'CeraLab',
     stack: ['Vite', 'TypeScript', 'GSAP'],
+    repo: 'https://github.com/szymonkaczmarczyk/ceralab',
     text: {
       pl: {
         kind: 'strona marki kosmetycznej',
@@ -147,6 +152,7 @@ export const projects: Project[] = [
     slug: 'panrouter',
     name: 'PanRouter',
     stack: ['Preact', 'TypeScript', 'Vite'],
+    repo: 'https://github.com/szymonkaczmarczyk/panrouter',
     text: {
       pl: {
         kind: 'symulator sieci z kursem',
@@ -164,6 +170,7 @@ export const projects: Project[] = [
     slug: 'cyberstart',
     name: 'Cyberstart',
     stack: ['HTML', 'CSS', 'ES modules'],
+    repo: 'https://github.com/szymonkaczmarczyk/cyberstart',
     text: {
       pl: {
         kind: 'nauka cyberbezpieczeństwa w grach',
@@ -181,6 +188,7 @@ export const projects: Project[] = [
     slug: 'race-predictor',
     name: 'Race Predictor',
     stack: ['Python', 'Flask', 'scikit-learn'],
+    repo: 'https://github.com/szymonkaczmarczyk/f1racepredictor',
     text: {
       pl: {
         kind: 'predykcje wyścigów F1',
@@ -198,6 +206,7 @@ export const projects: Project[] = [
     slug: 'match-predictor',
     name: 'Match Predictor',
     stack: ['FastAPI', 'scikit-learn'],
+    repo: 'https://github.com/szymonkaczmarczyk/football-matches-predictor-ml',
     text: {
       pl: {
         kind: 'predykcje meczów reprezentacji',
@@ -232,6 +241,7 @@ export const projects: Project[] = [
     slug: 'esencja',
     name: 'Esencja',
     stack: ['React', 'Tailwind', 'GSAP'],
+    repo: 'https://github.com/szymonkaczmarczyk/restaurant-esencja',
     text: {
       pl: {
         kind: 'rezerwacje w restauracji fine dining',

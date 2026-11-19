@@ -1,4 +1,5 @@
 ---
+import ProjectVideo from './ProjectVideo.astro';
 import { owner, siteCopy } from '../data/strona';
 import { sectionIds, type Locale } from '../data/jezyki';
 
@@ -18,7 +19,11 @@ const profiles = [
 ---
 
 <section id={ids.contact} class="shell contact" aria-labelledby={titleId}>
-  <p class="hand contact__note">{contactCopy.note}</p>
+  <div class="contact__frame reveal-frame">
+    <ProjectVideo slug="astronauta" phoneOrientation="pion" label={contactCopy.videoLabel} class="contact__video" />
+    <div class="contact__grain grain" aria-hidden="true"></div>
+    <p class="hand contact__note">{contactCopy.note}</p>
+  </div>
   <h2 id={titleId} class="contact__title">{contactCopy.heading}</h2>
   <a class="contact__email" href={`mailto:${owner.email}`}>{owner.email}</a>
 
@@ -55,11 +60,106 @@ const profiles = [
     justify-items: start;
     gap: var(--space-3);
     padding-block: var(--section-gap) 0;
-    scroll-margin-top: var(--space-4);
+    scroll-margin-top: calc(var(--space-2) - var(--section-gap) - var(--header-height));
+  }
+
+  .contact__frame {
+    --reveal-radius: var(--radius-media);
+    view-timeline: --contact-frame block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    margin-bottom: var(--space-3);
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--radius-media);
+    clip-path: inset(0 round var(--radius-media));
+    background: var(--color-ink);
+  }
+
+  .contact__frame :global(.contact__video) {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .contact__grain {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .contact__frame::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 0;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-ink) 70%, transparent));
+    pointer-events: none;
   }
 
   .contact__note {
-    color: var(--color-accent);
+    position: absolute;
+    z-index: 1;
+    left: var(--space-3);
+    bottom: var(--space-3);
+    font-size: var(--text-hand-large);
+    color: var(--color-sun);
+  }
+
+  @media (min-width: 768px) {
+    .contact__frame {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @keyframes contact-video-settle {
+    from {
+      transform: scale(1.2);
+    }
+
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes contact-video-drift {
+    to {
+      transform: translateY(-6%) scale(1.06);
+    }
+  }
+
+  @keyframes contact-note-in {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--space-3) * -1));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .contact__frame :global(.contact__video) {
+        animation-name: contact-video-settle, contact-video-drift;
+        animation-timing-function: linear;
+        animation-fill-mode: both, forwards;
+        animation-timeline: --contact-frame, --contact-frame;
+        animation-range: entry 0% cover 50%, exit 0% exit 100%;
+      }
+
+      .contact__note {
+        animation-name: contact-note-in;
+        animation-timing-function: var(--ease-calm);
+        animation-fill-mode: both;
+        animation-timeline: --contact-frame;
+        animation-range: entry 60% cover 40%;
+      }
+    }
+  }
+
+  .contact__frame.is-open,
+  .contact__frame.is-open :global(.contact__video),
+  .contact__frame.is-open .contact__note {
+    animation: none;
   }
 
   .contact__title {
@@ -120,3 +220,42 @@ const profiles = [
     }
   }
 </style>
+
+<script>
+  const contactFrame = document.querySelector<HTMLElement>('.contact__frame');
+  const entryAnimationNames = ['frame-open', 'frame-grow', 'contact-video-settle', 'contact-note-in'];
+
+  if (contactFrame) {
+    const entryAnimations = contactFrame
+      .getAnimations({ subtree: true })
+      .filter((animation): animation is CSSAnimation => animation instanceof CSSAnimation && entryAnimationNames.includes(animation.animationName));
+
+    if (entryAnimations.length > 0) {
+      let frameInView = false;
+      let checkRunning = false;
+
+      const hasFinishedOpening = () => entryAnimations.every((animation) => (animation.effect?.getComputedTiming().progress ?? 0) >= 0.99);
+
+      const checkOpening = () => {
+        if (hasFinishedOpening()) {
+          contactFrame.classList.add('is-open');
+          frameVisibility.disconnect();
+          checkRunning = false;
+          return;
+        }
+        if (frameInView) requestAnimationFrame(checkOpening);
+        else checkRunning = false;
+      };
+
+      const frameVisibility = new IntersectionObserver(([entry]) => {
+        frameInView = entry.isIntersecting;
+        if (frameInView && !checkRunning) {
+          checkRunning = true;
+          requestAnimationFrame(checkOpening);
+        }
+      });
+
+      frameVisibility.observe(contactFrame);
+    }
+  }
+</script>

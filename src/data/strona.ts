@@ -44,6 +44,10 @@ const polishCopy = {
     laptopLabel: (name: string) => `nagranie strony ${name} na ekranie laptopa`,
     phoneLabel: (name: string, kind: string) => `nagranie mobilnej wersji strony ${name}, ${kind}, na ekranie telefonu`,
   },
+  hero: {
+    actionLabel: 'Porozmawiajmy',
+    videoLabel: 'nagranie: osoba z laptopem na szczycie klifu nad morzem chmur',
+  },
   work: {
     heading: 'Prace',
     chaptersNavigation: 'rozdziały',
@@ -62,6 +66,7 @@ const polishCopy = {
   },
   contact: {
     note: 'kontakt',
+    videoLabel: 'nagranie: astronauta odpoczywający wśród róż',
     heading: 'Masz coś, co powinno działać lepiej? Napisz do mnie',
     text: 'Opisz to w kilku zdaniach. Zacznę od pytań, potem zaproponuję rozwiązanie.',
     actionLabel: 'Napisz wiadomość',
@@ -75,6 +80,7 @@ const polishCopy = {
     role: 'Rola',
     stack: 'Technologie',
     openSite: 'Otwórz stronę',
+    viewCode: 'Zobacz kod',
     nextNote: 'następny projekt',
     nextNavigation: 'następny projekt',
   },
@@ -116,6 +122,10 @@ const englishCopy: SiteCopy = {
     laptopLabel: (name: string) => `recording of the ${name} website on a laptop screen`,
     phoneLabel: (name: string, kind: string) => `recording of the mobile ${name} website, ${kind}, on a phone screen`,
   },
+  hero: {
+    actionLabel: 'Let’s talk',
+    videoLabel: 'recording: a person with a laptop on a clifftop above a sea of clouds',
+  },
   work: {
     heading: 'Work',
     chaptersNavigation: 'chapters',
@@ -134,6 +144,7 @@ const englishCopy: SiteCopy = {
   },
   contact: {
     note: 'contact',
+    videoLabel: 'recording: an astronaut resting among roses',
     heading: 'Got something that should work better? Write to me',
     text: 'Describe it in a few sentences. I’ll start with questions, then propose a solution.',
     actionLabel: 'Send a message',
@@ -147,6 +158,7 @@ const englishCopy: SiteCopy = {
     role: 'Role',
     stack: 'Tech stack',
     openSite: 'Open website',
+    viewCode: 'View code',
     nextNote: 'next project',
     nextNavigation: 'next project',
   },

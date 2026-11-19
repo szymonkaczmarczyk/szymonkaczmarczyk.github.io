@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CinemaHero from './CinemaHero.astro';
 import StartSection from './StartSection.astro';
 import CinemaChapters from './CinemaChapters.astro';
 import MoreWorks from './MoreWorks.astro';
@@ -15,7 +16,11 @@ const { locale } = Astro.props;
 ---
 
 <BaseLayout locale={locale} alternates={homePaths} preloadSerif>
-  <StartSection locale={locale} />
+  <CinemaHero locale={locale} />
+
+  <div class="start-hold">
+    <StartSection locale={locale} />
+  </div>
 
   <CinemaChapters locale={locale} />
 
@@ -25,3 +30,21 @@ const { locale } = Astro.props;
 
   <ContactSection locale={locale} />
 </BaseLayout>
+
+<style>
+  .start-hold {
+    view-timeline: --start-hold block;
+    view-timeline-inset: 0;
+  }
+
+  .start-hold::after {
+    content: '';
+    display: block;
+    height: var(--start-hold-distance);
+  }
+
+  .start-hold :global(.start) {
+    position: sticky;
+    top: 0;
+  }
+</style>

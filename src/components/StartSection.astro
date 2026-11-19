@@ -35,6 +35,42 @@ const ids = sectionIds[locale];
   <DeskIllustration locale={locale} />
 </section>
 
+<script>
+  const desk = document.querySelector<HTMLElement>('.start .desk');
+  const underline = document.querySelector<SVGPathElement>('.start__underline path');
+  const drawsOnScroll = CSS.supports('animation-timeline: view()') && matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  if (desk && underline && drawsOnScroll) {
+    const underlineAnimation = underline.getAnimations()[0];
+
+    if (underlineAnimation) {
+      desk.classList.add('desk--waiting');
+
+      const isUnderlineDrawn = () => (underlineAnimation.effect?.getComputedTiming().progress ?? 0) >= 0.99;
+      let checkScheduled = false;
+
+      const drawDesk = () => {
+        desk.classList.remove('desk--waiting');
+        window.removeEventListener('scroll', scheduleCheck);
+      };
+
+      const checkUnderline = () => {
+        checkScheduled = false;
+        if (isUnderlineDrawn()) drawDesk();
+      };
+
+      function scheduleCheck() {
+        if (checkScheduled) return;
+        checkScheduled = true;
+        requestAnimationFrame(checkUnderline);
+      }
+
+      window.addEventListener('scroll', scheduleCheck, { passive: true });
+      scheduleCheck();
+    }
+  }
+</script>
+
 <style>
   .start {
     display: grid;
@@ -93,6 +129,20 @@ const ids = sectionIds[locale];
     stroke-linecap: round;
     stroke-dasharray: 200;
     animation: draw-underline var(--duration-long) var(--ease-calm) 400ms both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .start__underline path {
+        animation-name: draw-underline;
+        animation-duration: auto;
+        animation-delay: 0s;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --start-hold;
+        animation-range: contain 0% contain 45%;
+      }
+    }
   }
 
   @keyframes draw-underline {

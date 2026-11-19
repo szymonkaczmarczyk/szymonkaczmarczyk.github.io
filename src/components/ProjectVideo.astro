@@ -4,10 +4,11 @@ type Props = {
   label: string;
   priority?: boolean;
   orientation?: 'poziom' | 'pion';
+  phoneOrientation?: 'poziom' | 'pion';
   class?: string;
 };
 
-const { slug, label, priority = false, orientation = 'poziom', class: className } = Astro.props;
+const { slug, label, priority = false, orientation = 'poziom', phoneOrientation = 'poziom', class: className } = Astro.props;
 
 const videoBase = `/video/${slug}`;
 const posterBase = orientation === 'pion' ? `${videoBase}-pion` : videoBase;
@@ -15,8 +16,10 @@ const phoneQuery = '(max-width: 767px)';
 const touchQuery = '(hover: none)';
 const hasPhoneRendition = orientation === 'poziom';
 const desktopMp4 = `${videoBase}-${orientation}.mp4`;
+const phoneMp4 = `${videoBase}-${phoneOrientation}-640.mp4`;
+const phonePoster = phoneOrientation === 'pion' ? `${videoBase}-pion-640.webp` : `${videoBase}-640.webp`;
 const sources = [
-  ...(hasPhoneRendition ? [{ src: `${videoBase}-poziom-640.mp4`, type: 'video/mp4', media: phoneQuery }] : []),
+  ...(hasPhoneRendition ? [{ src: phoneMp4, type: 'video/mp4', media: phoneQuery }] : []),
   { src: desktopMp4, type: 'video/mp4', media: touchQuery },
   { src: `${videoBase}-${orientation}.webm`, type: 'video/webm' },
   { src: desktopMp4, type: 'video/mp4' },
@@ -27,7 +30,7 @@ const fetchpriority = priority ? 'high' : 'auto';
 
 <figure class:list={['project-video', className]} data-project-video aria-label={label}>
   <picture class="project-video__poster">
-    {hasPhoneRendition && <source srcset={`${videoBase}-640.webp`} type="image/webp" media={phoneQuery} />}
+    {hasPhoneRendition && <source srcset={phonePoster} type="image/webp" media={phoneQuery} />}
     <source srcset={`${posterBase}.webp`} type="image/webp" />
     <img src={`${posterBase}.jpg`} alt="" loading={loading} fetchpriority={fetchpriority} decoding="async" />
   </picture>
@@ -51,6 +54,7 @@ const fetchpriority = priority ? 'high' : 'auto';
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: inherit;
   }
 
   .project-video__media {

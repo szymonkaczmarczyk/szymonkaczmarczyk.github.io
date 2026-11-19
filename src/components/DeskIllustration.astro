@@ -186,6 +186,20 @@ const phoneProject = localizeProject(deskPhoneProject, locale);
     }
   }
 
+  .desk--waiting .desk__drawing path,
+  .desk--waiting .desk__drawing rect,
+  .desk--waiting .desk__drawing circle {
+    animation-name: none;
+    stroke-dashoffset: 1;
+  }
+
+  .desk--waiting :global(.desk__laptop-screen),
+  .desk--waiting .desk__notch,
+  .desk--waiting .desk__phone-screen {
+    animation-name: none;
+    opacity: 0;
+  }
+
   @keyframes desk-draw {
     from {
       stroke-dashoffset: 1;

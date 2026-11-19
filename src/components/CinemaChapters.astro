@@ -14,7 +14,7 @@ const ids = sectionIds[locale];
 const titleId = `${ids.work}-title`;
 
 const chapterTones = ['ink', 'accent'] as const;
-const dividerPath = 'M0 22C140 8 260 34 420 20S700 6 860 22S1160 36 1300 18S1400 14 1440 20';
+const dividerPath = 'M0 21C120 21 220 12 380 13S640 30 800 28S1080 11 1240 14S1400 21 1440 21';
 const wavePath = 'M0 96V52C120 30 220 70 360 48S600 18 760 44S1040 78 1200 46S1380 30 1440 40V96Z';
 const waveSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 96' preserveAspectRatio='none'><path d='${wavePath}'/></svg>`;
 const waveMaskStyle = `--wave-mask: url("data:image/svg+xml,${encodeURIComponent(waveSvg)}")`;
@@ -28,9 +28,9 @@ const chapters = chapterProjects.map((project, index) => ({
 ---
 
 <section id={ids.work} class="cinema" data-cinema data-tone={chapters[0].tone} aria-labelledby={titleId}>
-  <div class="cinema__wave grain" style={waveMaskStyle} aria-hidden="true"></div>
+  <div class="cinema__wave" style={waveMaskStyle} aria-hidden="true"></div>
 
-  <div class="cinema__body grain">
+  <div class="cinema__body">
     <h2 id={titleId} class="visually-hidden">{workCopy.heading}</h2>
 
     <nav class="cinema__progress" aria-label={workCopy.chaptersNavigation}>
@@ -83,19 +83,14 @@ const chapters = chapterProjects.map((project, index) => ({
     }
   </div>
 
-  <div class="cinema__wave cinema__wave--closing grain" style={waveMaskStyle} aria-hidden="true"></div>
+  <div class="cinema__wave cinema__wave--closing" style={waveMaskStyle} aria-hidden="true"></div>
 </section>
 
 <style>
   .cinema {
-    --cinema-tone: var(--color-ink);
     --tone-transition: var(--duration-long) var(--ease-calm);
     --focus-ring: 3px solid var(--color-sun);
     color: var(--color-paper);
-  }
-
-  .cinema[data-tone='accent'] {
-    --cinema-tone: var(--color-accent);
   }
 
   .cinema__wave {
@@ -103,11 +98,9 @@ const chapters = chapterProjects.map((project, index) => ({
     width: 100%;
     height: clamp(32px, 6vw, 88px);
     margin-bottom: -1px;
-    background-color: var(--cinema-tone);
     mask-image: var(--wave-mask);
     mask-size: 100% 100%;
     mask-repeat: no-repeat;
-    transition: background-color var(--tone-transition);
   }
 
   .cinema__wave--closing {
@@ -116,19 +109,58 @@ const chapters = chapterProjects.map((project, index) => ({
     transform: scaleY(-1);
   }
 
+  .cinema__wave,
+  .cinema__body,
+  .cinema__progress {
+    isolation: isolate;
+    background-color: var(--color-ink);
+  }
+
+  .cinema__wave,
+  .cinema__body {
+    position: relative;
+  }
+
+  .cinema__wave::before,
+  .cinema__wave::after,
+  .cinema__body::before,
+  .cinema__body::after,
+  .cinema__progress::before,
+  .cinema__progress::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .cinema__wave::before,
+  .cinema__body::before,
+  .cinema__progress::before {
+    background-color: var(--color-accent);
+    opacity: 0;
+    transition: opacity var(--tone-transition);
+    will-change: opacity;
+  }
+
+  .cinema[data-tone='accent'] :is(.cinema__wave, .cinema__body, .cinema__progress)::before {
+    opacity: 1;
+  }
+
+  .cinema__wave::after,
+  .cinema__body::after,
+  .cinema__progress::after {
+    background-image: var(--grain-texture);
+  }
+
   .cinema__body {
     padding-bottom: var(--space-8);
-    background-color: var(--cinema-tone);
-    transition: background-color var(--tone-transition);
   }
 
   .cinema__progress {
     position: sticky;
     top: 0;
     z-index: 5;
-    background-color: var(--cinema-tone);
-    background-image: var(--grain-texture);
-    transition: background-color var(--tone-transition);
   }
 
   .cinema__progress-list {
@@ -183,6 +215,7 @@ const chapters = chapterProjects.map((project, index) => ({
     stroke-width: 2;
     stroke-linecap: round;
     stroke-dasharray: 1;
+    vector-effect: non-scaling-stroke;
   }
 
   .chapter__figure {
@@ -282,9 +315,9 @@ const chapters = chapterProjects.map((project, index) => ({
 
     const updateProgress = () => {
       frameRequested = false;
+      const progresses = chapters.map(chapterProgress);
       let reachedIndex = 0;
-      chapters.forEach((chapter, index) => {
-        const progress = chapterProgress(chapter);
+      progresses.forEach((progress, index) => {
         progressLinks[index].style.setProperty('--chapter-progress', progress.toFixed(3));
         if (progress > 0) reachedIndex = index;
       });
