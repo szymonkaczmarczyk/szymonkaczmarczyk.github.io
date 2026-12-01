@@ -5,7 +5,7 @@
 Na żywo: **[szymonkaczmarczyk.is-a.dev](https://szymonkaczmarczyk.is-a.dev)** (wersja angielska pod
 [`/en/`](https://szymonkaczmarczyk.is-a.dev/en/)).
 
-Moje portfolio. Zamiast statycznych zrzutów pokazuje nagrania 13 prawdziwych projektów: każda strona
+Moje portfolio. Zamiast statycznych zrzutów pokazuje nagrania 16 prawdziwych projektów: każda strona
 przewija się od góry do dołu w płynnym nagraniu, a każdy projekt ma własną podstronę z opisem, rolą
 i technologiami. Do tego krótko o mnie i kontakt, po polsku i po angielsku.
 
@@ -30,7 +30,7 @@ Nie jest to sklep ani strona firmy. Portfolio nie sprzedaje usług przez interne
 src/data/  ──► Astro (komponenty .astro) ──► astro build ──► dist/ (statyczne pliki)
   │                                                             │
   │                                                             └──► GitHub Actions ──► GitHub Pages
-  ├── projekty.ts   13 projektów: nazwa, technologie, teksty PL i EN
+  ├── projekty.ts   16 projektów: nazwa, technologie, teksty PL i EN
   ├── strona.ts     wszystkie teksty interfejsu PL i EN, dane właściciela
   └── jezyki.ts     języki, adresy stron w obu wersjach, kotwice sekcji
 public/

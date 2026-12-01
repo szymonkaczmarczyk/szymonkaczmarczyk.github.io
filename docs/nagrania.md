@@ -1,59 +1,52 @@
-# Nagrania do wykonania
+# Nagrania projektów
 
-Każdy projekt potrzebuje jednego nagrania **poziomego** 16:10. Strona pokazuje je w całości na każdym ekranie, także na telefonie, bez wycinania środka (decyzja właściciela 2026-11-07). Stan na 2026-11-09: 12 projektów nagranych klatka po klatce w 120 kl./s jako przegląd całej strony od góry do dołu, Match Predictor jako rytm (`~/portfolio-narzedzia/nagraj-klatki.mjs`). Kilwater ma też nagranie z telefonu (390x748) na ekran telefonu w ilustracji biurka. odloti i Operandi są nagrane z publicznych stron (`https://odloti.com/` i `https://operandi-systems.com/pl/`), reszta z lokalnych serwerów.
+Każdy projekt ma jedno nagranie **poziome** 16:10. Strona pokazuje je w całości na każdym ekranie, także na telefonie, bez wycinania środka (decyzja właściciela 2026-11-07). Stan na 2026-12-01: wszystkie 16 projektów nagrane od nowa z perspektywy użytkownika (`~/portfolio-narzedzia/nagraj-pov.mjs`, scenariusze w `scenariusze-pov.mjs`). Kilwater ma też starsze nagranie z telefonu (390x748) na ekran telefonu w ilustracji biurka. odloti i Operandi są nagrane z publicznych stron (`https://odloti.com/` i `https://operandi-systems.com/pl/`), reszta z lokalnych serwerów.
 
 ## Jak powstają nagrania
 
-- Bez kursora i kliknięć. Nagranie nie idzie w czasie rzeczywistym: zegar strony jest zatrzymany (Playwright `clock`), a każda klatka to osobny zrzut po przesunięciu zegara, animacji CSS i wideo na stronie dokładnie o 1/120 s. Dzięki temu nie ma zgubionych ani zdublowanych klatek.
-- Nagranie to przegląd całej strony: 1,2 s na górze, przejazd do samego dołu z łagodnym startem i hamowaniem, 1,2 s na dole. Bez cofania. Pętla zaczyna się i kończy na tej samej górze strony.
-- Tempo 320 px/s. Strona krótsza niż 6 s przejazdu jedzie wolniej (całość w 6 s), dłuższa niż 32 s szybciej (całość w 32 s). W obrębie jednego nagrania tempo się nie zmienia.
-- Przed nagraniem jeden szybki przejazd przez całą stronę na rozgrzewkę, żeby wczytały się obrazy z lazy loadingu, a animacje wejścia, liczniki i nagłówki były w stanie końcowym.
-- Kroki przygotowania (wybór miasta, drużyn, umowy) dzieją się przed pierwszą klatką (`~/portfolio-narzedzia/przygotowania-v4.mjs`). Projekt z polem `url` w ustawieniach nagrywa się z publicznego adresu bez lokalnego serwera. odloti ma CSP bez `unsafe-inline`, więc przeglądarka nagrywająca ma włączone `bypassCSP` (tylko lokalnie, strona się nie zmienia).
-- Eksport na komputer w 120 kl./s (1280 px, mp4 i webm), limit 240 kB na sekundę, nie mniej niż 3 MB. Na telefon (do 767 px) ta sama klatka co druga, czyli 60 kl./s w 640 px (mp4 H.264, 45 kB na sekundę, nie mniej niż 600 kB), bo telefony dekodują to sprzętowo i bez cięcia. Ekran telefonu w ilustracji biurka też 60 kl./s (360 px, do 600 kB). Strona wczytuje wideo dopiero, gdy kadr jest na ekranie (`preload="none"`), i nie odtwarza go przy oszczędzaniu danych.
+- Nagranie nie idzie w czasie rzeczywistym. Zegar strony jest zatrzymany (Playwright `clock`), a każda klatka to osobny zrzut po przesunięciu zegara, animacji CSS i wideo na stronie dokładnie o 1/120 s (wspólne funkcje w `klatki.mjs`). Dzięki temu nie ma zgubionych ani zdublowanych klatek.
+- Widać tylko stronę i kursor. Kursor (kółko z `kursor.mjs`) stoi w spoczynku przy przewijaniu i dojeżdża do celu po lekkim łuku. Nakładki deweloperskie (pasek Astro, plakietka Next.js, nakładka błędów Vite) są ukryte stylem dodanym przed załadowaniem strony.
+- Przewijanie jest ciągłe, bez zrywów. Strona rusza łagodnie (0,65 s), jedzie około 420 px/s z lekkim falowaniem tempa (±28%, okres 3 s), żeby nie wyglądało na maszynę, i hamuje przez 0,95 s. Bardzo długie strony (Kilwater, Operandi, Lumen) jadą szybciej, 560-640 px/s. Powrót w górę do linku jest szybki (do 1700 px/s, najwyżej 3,5 s).
+- Scenariusz to lista kroków: postój, przewiń do elementu lub o odległość, najedź, kliknij, wybierz z listy, wpisz w pole, wypełnij pole, przeciągnij, zaczekaj na koniec ładowania. Cel spoza kadru jest najpierw dociągany przewinięciem. 1,4 s na starcie, 2 s postoju w środku głównej aktywności, 1,3 s na końcu.
+- Podstrona (Enklawa, Projekt 195, LULL, Revvo, Lumen) tylko wtedy, gdy główna część trwa krócej niż 40 s.
+- Losowość na stronie (`Math.random`) ma stałe ziarno z nazwy projektu, więc nagranie powtarza się co do klatki (Cyberstart losuje zawsze ten sam pierwszy mail).
+- Na ładowanie danych (Race Predictor liczy predykcję na serwerze) nagranie czeka bez zapisywania klatek, więc w filmie wynik pojawia się od razu.
+- Przed nagraniem jeden szybki przejazd przez całą stronę na rozgrzewkę, żeby wczytały się obrazy z lazy loadingu. odloti ma CSP bez `unsafe-inline`, więc przeglądarka nagrywająca ma włączone `bypassCSP` (tylko lokalnie, strona się nie zmienia).
+- Próba bez kodowania: `PROBA=1 node nagraj-pov.mjs <projekt>` zapisuje co sekundę zrzut do `proba/`, a `node arkusz-proby.mjs <projekt>` składa z nich arkusz do przejrzenia.
+- Eksport na komputer w 120 kl./s (1280 px, mp4 i webm), limit 240 kB na sekundę, nie mniej niż 3 MB. Na telefon (do 767 px) co druga klatka, czyli 60 kl./s w 640 px (mp4 H.264, 45 kB na sekundę, nie mniej niż 600 kB). Strona wczytuje wideo dopiero, gdy kadr jest na ekranie (`preload="none"`), i nie odtwarza go przy oszczędzaniu danych. Metadane usuwa `node czysc-metadane.mjs <projekt...>`.
 
-| Projekt | Przegląd | Długość pliku | mp4 / webm (120 kl./s) |
+| Projekt | Co widać | Długość | mp4 / webm (120 kl./s) |
 |---|---|---|---|
-| Enklawa Villas | 11410 px w 32 s (357 px/s) | 34,4 s | 6,53 / 6,75 MB |
-| Kilwater | 16550 px w 32 s (517 px/s) | 34,4 s | 7,03 / 7,01 MB |
-| Projekt 195 | 10026 px w 31,3 s | 33,7 s | 6,09 / 6,76 MB |
-| Cyberstart | 6721 px w 21 s | 23,4 s | 4,26 / 4,76 MB |
-| CeraLab | 6351 px w 19,8 s | 22,3 s | 3,38 / 4,95 MB |
-| Tankomapa | Kraków, lista stacji w panelu 4280 px w 13,4 s, mapa stoi | 15,8 s | 2,00 / 3,53 MB |
-| Esencja | 3129 px w 9,8 s, start 40 px pod górą, bo przy samej górze strona zmienia nagłówek | 12,2 s | 1,81 / 2,35 MB |
-| Claus | przykładowa umowa po analizie, ekran telefonu 1738 px w 6 s | 8,4 s | 0,77 / 1,33 MB |
-| PanRouter | strona startowa 950 px w 6 s | 8,4 s | 1,17 / 1,73 MB |
-| Race Predictor | Polski, tor i pogoda wybrane wcześniej, 691 px w 6 s | 8,4 s | 1,34 / 1,75 MB |
-| Operandi | wersja polska z `operandi-systems.com/pl/`, 16334 px w 32 s (510 px/s) | 34,4 s | 8,09 / 7,01 MB |
-| odloti | `odloti.com`, lista ofert w panelu 2704 px w 8,5 s, mapa stoi | 10,8 s | 1,53 / 2,03 MB |
-| Match Predictor | strona się nie przewija, więc rytm: Polska z Niemcami, Brazylią, Hiszpanią i Francją, zmiana co 3 s | 12,0 s | 0,18 / 0,33 MB |
+| Enklawa Villas | kliknięcie „Następne rezydencje” w karuzeli, przejazd do stopki, podstrona Rezydencja na cyplu | 40,5 s | 8,74 / 8,83 MB |
+| Projekt 195 | obrót globusa przeciągnięciem, przejazd do stopki, relacja z Mongolii | 42,5 s | 8,39 / 7,62 MB |
+| Tankomapa | Rzeszów z listy miast, filtr ON, lista od najtańszej (na górze stacja z ceną), najechanie na pierwszą stację | 20,2 s | 2,93 / 3,80 MB |
+| odloti | filtr „Ciepło”, przewinięcie listy ofert, mapa obok | 10,8 s | 1,64 / 2,73 MB |
+| Operandi | krok „Dowód” w opisie konwersji, wpisanie 12000 linii w kalkulatorze, przejazd do stopki | 37,9 s | 7,40 / 7,09 MB |
+| Kilwater | zakładka trasy Cyklady, wysłanie pustego formularza z komunikatami walidacji, stopka | 40,9 s | 7,07 / 8,40 MB |
+| CeraLab | najechanie na Radiance Serum, przypięta sekcja produktów, proces, stopka | 21,1 s | 2,68 / 4,33 MB |
+| PanRouter | symulator, szablon „Małe biuro”, tryb symulacji, pakiet testowy z PC1 do ISP krok po kroku | 21,8 s | 0,97 / 1,70 MB |
+| Cyberstart | wejście w grę „Wykryj phishing”, poprawna odpowiedź z zaznaczonymi sygnałami ostrzegawczymi | 22,0 s | 2,76 / 3,90 MB |
+| Esencja | najechanie na menu, „Zarezerwuj stolik”, data, godzina 19:00 i stolik T3 na planie sali | 25,0 s | 2,14 / 3,52 MB |
+| Race Predictor | Polski, tor i pogoda z list, „Przewidź podium”, podium i kolejność | 21,1 s | 2,60 / 5,02 MB |
+| Match Predictor | zmiana rywala na Niemcy przez wyszukiwarkę, szanse i model | 14,5 s | 0,98 / 2,06 MB |
+| Claus | przykładowa umowa, „Analizuj”, wynik i lista klauzul na ekranie telefonu | 14,8 s | 0,93 / 1,64 MB |
+| LULL | najechanie na kartę Rorbu Nine, stopka, karta Kumano House | 30,5 s | 5,48 / 5,58 MB |
+| Revvo | wpisanie „Bilstein B16” w wyszukiwarkę setupów, Wirtualny Garaż Hondy NSX | 26,9 s | 4,42 / 6,42 MB |
+| Lumen | najechanie na świecę Figa Śródziemna (zapala się), sklep przez „Sklep” i „Zobacz wszystkie” | 40,1 s | 4,08 / 6,65 MB |
+
+Serwery większości projektów nagrywarka włącza sama (`projekty.mjs`). LULL, Revvo i Lumen muszą działać wcześniej (adresy w scenariuszach): LULL `lull` (4630), Revvo `revvo-web-prod` (3001, baza `revvo-db` w Dockerze), Lumen `lumen-api` (4300) i `lumen-web-prod` (3301, baza `lumen-postgres`).
+
+Tankomapa ma w lokalnych danych ceny tylko z 16 stacji, dlatego nagranie pokazuje Rzeszów, gdzie jedna z nich jest w promieniu 10 km.
+
+Rozpoznawanie tablic rejestracyjnych na razie bez nagrania (decyzja właściciela 2026-12-01): nie ma strony www, a jedyny obraz to filmy z bazy AGH z prawdziwymi tablicami.
 
 ## Wymagania techniczne
 
-- długość wynika z wysokości strony (od 8 do około 35 s), nagranie zapętla się cięciem z dołu strony na górę
 - okno 1440x900 (eksport 1280x800, proporcje 16:10 muszą się zgadzać, bo kadr na stronie ma dokładnie takie)
 - bez dźwięku, mp4 H.264 z faststart i webm VP9, limity jak wyżej
 - pierwsza klatka to poster, więc nagranie startuje od czystego, gotowego ekranu (bez preloadera, pustej strony i ekranu logowania)
-- bez danych osobowych, kluczy i powiadomień systemowych w kadrze
-- przewijanie w stałym tempie, bez gwałtownych skoków
+- bez danych osobowych, kluczy, powiadomień systemowych i nakładek deweloperskich w kadrze
 - pliki: `public/video/<projekt>-poziom.mp4` i `.webm` (120 kl./s), `<projekt>-poziom-640.mp4` (60 kl./s), postery `<projekt>.jpg`, `.webp` i `<projekt>-640.webp`, ekran telefonu `kilwater-pion.*`
-- nagranie: `node nagraj-klatki.mjs [projekt...]` (ekran telefonu: `kilwater-telefon`, projekt z już działającym serwerem: `ADRES_<PROJEKT>=http://...`), surowe pliki `surowe/<projekt>-120.mp4`, eksport i plakaty: `node zamienniki-v4.mjs [projekt | projekt-640 | kilwater-pion]` (oba w `~/portfolio-narzedzia`)
-
-## Lista
-
-| Projekt | Orientacja | Długość | Co pokazać |
-|---|---|---|---|
-| Enklawa Villas | poziom | 10-12 s | koniec filmowego intro, przewijanie scrollytellingu, wejście w podstronę jednej rezydencji |
-| Projekt 195 | poziom | 10-12 s | intro z okna samolotu, przejście do globusa, otwarcie jednej relacji |
-| Tankomapa | poziom | 8-10 s | mapa ze stacjami, zmiana rodzaju paliwa w filtrze, lista od najtańszej |
-| odloti | poziom | 10,8 s | nagrane 2026-11-08: lista ofert z mapą obok |
-| Operandi | poziom | 34,4 s | nagrane 2026-11-08: cała strona po polsku |
-| Cyberstart | poziom | 8-12 s | ekran wyboru gier, wejście w jedną minigrę (np. phishing), jedna poprawna odpowiedź z reakcją gry, powrót do listy. kadr ma pokazać, że to gra, a nie kurs - widoczny ruch i wynik ruchu gracza |
-| Kilwater | poziom | 8-10 s | łukowe kadry w hero, linia fali przy przewijaniu, formularz z jednym komunikatem walidacji |
-| CeraLab | poziom | 8-10 s | hero z wideo, przypięta sekcja produktów, kroki rytuału |
-| PanRouter | poziom | 10-12 s | plansza z routerami, uruchomienie symulacji krokowej, pakiet przechodzący przez zaporę |
-| Race Predictor | poziom | 8-10 s | wybór Grand Prix, widok predykcji z polem startowym i pogodą |
-| Match Predictor | poziom | 8-10 s | wybór dwóch reprezentacji, szanse i najbardziej prawdopodobny wynik |
-| Claus | poziom | 8-10 s | wczytanie przykładowej umowy (bez danych osobowych), podświetlone klauzule |
-| Esencja | poziom | 8-10 s | karta menu, wybór stolika na planie sali, potwierdzenie rezerwacji |
+- nagranie: `node nagraj-pov.mjs [projekt...]`, surowe pliki `surowe/<projekt>-120.mp4` i raport `.json`, eksport i plakaty: `node zamienniki-v4.mjs [projekt | projekt-640]`, metadane: `node czysc-metadane.mjs [projekt...]` (wszystko w `~/portfolio-narzedzia`). Stary rejestrator bez kursora (`nagraj-klatki.mjs`) zostaje tylko do ekranu telefonu Kilwater.
 
 Nagrania pionowe nie są już potrzebne. Wyjątek to plakat `projekt-195-pion.jpg` i `.webp` na ekranie telefonu w ilustracji biurka.

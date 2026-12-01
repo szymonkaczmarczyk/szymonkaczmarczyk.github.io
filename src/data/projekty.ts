@@ -77,6 +77,60 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: 'revvo',
+    name: 'Revvo',
+    stack: ['Next.js', 'PostgreSQL', 'Drizzle'],
+    repo: 'https://github.com/szymonkaczmarczyk/revvo',
+    text: {
+      pl: {
+        kind: 'forum motoryzacyjne z wirtualnym garażem',
+        tagline: 'Forum motoryzacyjne, na którym przy każdym poście widać auto autora i historię jego modyfikacji.',
+        summary: 'wirtualny garaż z paszportem pojazdu i osią czasu modyfikacji, forum z plakietką auta przy każdym poście i wyszukiwanie po częściach z prawdziwych setupów',
+      },
+      en: {
+        kind: 'car forum built around a virtual garage',
+        tagline: 'A car forum where every post shows the author’s car and its modification history.',
+        summary: 'a virtual garage with a vehicle passport and a modification timeline, a forum with the author’s car badge on every post and search by parts from real setups',
+      },
+    },
+  },
+  {
+    slug: 'lumen',
+    name: 'Lumen',
+    stack: ['Next.js', 'Fastify', 'Stripe'],
+    repo: 'https://github.com/szymonkaczmarczyk/lumen-candle-store',
+    text: {
+      pl: {
+        kind: 'sklep ze świecami zapachowymi',
+        tagline: 'Sklep ze świecami, w którym każda świeca ma kołyszący się płomień, a w siatce zapala się po najechaniu.',
+        summary: 'katalog i karta produktu, koszyk z cenami liczonymi na serwerze, płatność Stripe w trybie testowym, konto klienta i panel administracyjny po polsku i po angielsku',
+      },
+      en: {
+        kind: 'scented candle store',
+        tagline: 'A candle store where every candle has a swaying flame and lights up in the grid when you hover over it.',
+        summary: 'a catalogue and product pages, a cart priced on the server, Stripe payments in test mode, a customer account and an admin panel in Polish and English',
+      },
+    },
+  },
+  {
+    slug: 'lull',
+    name: 'LULL',
+    stack: ['Node', 'Express', 'Supabase'],
+    repo: 'https://github.com/szymonkaczmarczyk/lull-travel',
+    text: {
+      pl: {
+        kind: 'strona biura podróży z panelem',
+        tagline: 'Strona butikowego biura podróży, w której każde zapytanie trafia do właściwej skrzynki zespołu.',
+        summary: 'katalog miejsc, dziennik i formularz zapytań, a w panelu skrzynka z przydziałem według regionu, edycja treści i maile do zespołu',
+      },
+      en: {
+        kind: 'travel agency website with an admin panel',
+        tagline: 'A boutique travel agency website where every enquiry lands in the right team inbox.',
+        summary: 'a catalogue of stays, a journal and an enquiry form, plus an admin panel with an inbox routed by region, content editing and team emails',
+      },
+    },
+  },
+  {
     slug: 'odloti',
     name: 'odloti',
     stack: ['React', 'Vite', 'MapLibre'],
