@@ -6,7 +6,7 @@ Każdy projekt ma jedno nagranie **poziome** 16:10. Strona pokazuje je w całoś
 
 - Nagranie nie idzie w czasie rzeczywistym. Zegar strony jest zatrzymany (Playwright `clock`), a każda klatka to osobny zrzut po przesunięciu zegara, animacji CSS i wideo na stronie dokładnie o 1/120 s (wspólne funkcje w `klatki.mjs`). Dzięki temu nie ma zgubionych ani zdublowanych klatek.
 - Widać tylko stronę i kursor. Kursor (kółko z `kursor.mjs`) stoi w spoczynku przy przewijaniu i dojeżdża do celu po lekkim łuku. Nakładki deweloperskie (pasek Astro, plakietka Next.js, nakładka błędów Vite) są ukryte stylem dodanym przed załadowaniem strony.
-- Przewijanie jest ciągłe, bez zrywów. Strona rusza łagodnie (0,65 s), jedzie około 420 px/s z lekkim falowaniem tempa (±28%, okres 3 s), żeby nie wyglądało na maszynę, i hamuje przez 0,95 s. Bardzo długie strony (Kilwater, Operandi, Lumen) jadą szybciej, 560-640 px/s. Powrót w górę do linku jest szybki (do 1700 px/s, najwyżej 3,5 s).
+- Przewijanie jest ciągłe, bez zrywów. Strona rusza łagodnie (0,65 s), jedzie około 420 px/s z lekkim falowaniem tempa (±28%, okres 3 s), żeby nie wyglądało na maszynę, i hamuje przez 0,95 s. Bardzo długie strony jadą szybciej: Kilwater i Lumen 560-620 px/s, Operandi 520 px/s jednym ciągiem. Powrót w górę do linku jest szybki (do 1700 px/s, najwyżej 3,5 s).
 - Scenariusz to lista kroków: postój, przewiń do elementu lub o odległość, najedź, kliknij, wybierz z listy, wpisz w pole, wypełnij pole, przeciągnij, zaczekaj na koniec ładowania. Cel spoza kadru jest najpierw dociągany przewinięciem. 1,4 s na starcie, 2 s postoju w środku głównej aktywności, 1,3 s na końcu.
 - Podstrona (Enklawa, Projekt 195, LULL, Revvo, Lumen) tylko wtedy, gdy główna część trwa krócej niż 40 s.
 - Losowość na stronie (`Math.random`) ma stałe ziarno z nazwy projektu, więc nagranie powtarza się co do klatki (Cyberstart losuje zawsze ten sam pierwszy mail).
@@ -21,14 +21,14 @@ Każdy projekt ma jedno nagranie **poziome** 16:10. Strona pokazuje je w całoś
 | Projekt 195 | obrót globusa przeciągnięciem, przejazd do stopki, relacja z Mongolii | 42,5 s | 8,39 / 7,62 MB |
 | Tankomapa | Rzeszów z listy miast, filtr ON, lista od najtańszej (na górze stacja z ceną), najechanie na pierwszą stację | 20,2 s | 2,93 / 3,80 MB |
 | odloti | filtr „Ciepło”, przewinięcie listy ofert, mapa obok | 10,8 s | 1,64 / 2,73 MB |
-| Operandi | krok „Dowód” w opisie konwersji, wpisanie 12000 linii w kalkulatorze, przejazd do stopki | 37,9 s | 7,40 / 7,09 MB |
+| Operandi | samo przewijanie od góry do stopki, bez kliknięć (decyzja właściciela 2026-12-02), 520 px/s | 34,7 s | 6,85 / 7,33 MB |
 | Kilwater | zakładka trasy Cyklady, wysłanie pustego formularza z komunikatami walidacji, stopka | 40,9 s | 7,07 / 8,40 MB |
 | CeraLab | najechanie na Radiance Serum, przypięta sekcja produktów, proces, stopka | 21,1 s | 2,68 / 4,33 MB |
 | PanRouter | symulator, szablon „Małe biuro”, tryb symulacji, pakiet testowy z PC1 do ISP krok po kroku | 21,8 s | 0,97 / 1,70 MB |
 | Cyberstart | wejście w grę „Wykryj phishing”, poprawna odpowiedź z zaznaczonymi sygnałami ostrzegawczymi | 22,0 s | 2,76 / 3,90 MB |
 | Esencja | najechanie na menu, „Zarezerwuj stolik”, data, godzina 19:00 i stolik T3 na planie sali | 25,0 s | 2,14 / 3,52 MB |
 | Race Predictor | Polski, tor i pogoda z list, „Przewidź podium”, podium i kolejność | 21,1 s | 2,60 / 5,02 MB |
-| Match Predictor | zmiana rywala na Niemcy przez wyszukiwarkę, szanse i model | 14,5 s | 0,98 / 2,06 MB |
+| Match Predictor | nowa wersja z 2026-12-02 (dane do 17 listopada 2026, nagrana z podglądu `football-predictor` na 8010): rywal zmieniony na Niemcy przez wyszukiwarkę, teren neutralny, dymek nad paskiem szans, przejazd do końca | 21,6 s | 1,30 / 2,65 MB |
 | Claus | przykładowa umowa, „Analizuj”, wynik i lista klauzul na ekranie telefonu | 14,8 s | 0,93 / 1,64 MB |
 | LULL | najechanie na kartę Rorbu Nine, stopka, karta Kumano House | 30,5 s | 5,48 / 5,58 MB |
 | Revvo | wpisanie „Bilstein B16” w wyszukiwarkę setupów, Wirtualny Garaż Hondy NSX | 26,9 s | 4,42 / 6,42 MB |
